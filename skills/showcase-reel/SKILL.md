@@ -24,8 +24,9 @@ Needs `anoa`, `ffmpeg`, `python3`. Live pages also need Playwright for Python (`
    python3 scripts/render_stage.py out/stage.html --stills 1,3.4,5.4
    ```
 5. **Adjust in words.** Each request maps to a plan change; see `references/examples.md`. Change the plan, not the scripts.
-6. **Render.** Draft first (`--draft`), then the clip, then the preset for where it goes (`references/outputs.md`).
-7. **Check before handing over.**
+6. **Sound, when asked.** `scripts/narrate.py plan.json --out audio --write-plan` speaks each caption and lengthens the slots to fit; build and render again, then `scripts/add_audio.py clip.mp4 audio/timings.json [--music track]` puts the voice (and ducked music) onto the clip.
+7. **Render.** Draft first (`--draft`), then the clip, then the preset for where it goes (`references/outputs.md`).
+8. **Check before handing over.**
    - Title and captions inside the safe zone.
    - The focused part sharp, the other parts soft.
    - Every caption on screen for at least 1.2 seconds.
@@ -40,6 +41,8 @@ Needs `anoa`, `ffmpeg`, `python3`. Live pages also need Playwright for Python (`
 | `scripts/film_live.py` | Live page: puts the section on the stage, drives the page clock, renders stills or a clip |
 | `scripts/build_stage.py` | `plan.json` to `out/stage.html` for the image mode |
 | `scripts/render_stage.py` | `stage.html` to stills, clip, web preset |
+| `scripts/narrate.py` | One spoken clip per caption, and slot lengths so every line fits |
+| `scripts/add_audio.py` | Narration (and music) onto a rendered clip |
 | `assets/camera.js` | The camera math and the timeline; read it to change motion, not to use it |
 | `assets/live.js` | Mounts a section of a live page on the stage at run time |
 | `assets/stage.html`, `assets/embed.html` | Templates used by the scripts |
@@ -59,7 +62,7 @@ Needs `anoa`, `ffmpeg`, `python3`. Live pages also need Playwright for Python (`
 - In live mode only the parts you name go soft. Name every part that should blur.
 - A section wider than the viewport is scaled down to fit the card, and its text becomes small. Prefer a section that fits 1080 px, or film 16:9.
 - The stage is 1080 p. There is no 4K output.
-- No sound yet. For a voice-over or music, make the track with the `media-use` skill, then add it to the clip: `ffmpeg -i name.mp4 -i voice.m4a -c:v copy -c:a aac -shortest out.mp4`. Narration lines come from the captions.
+- Narration is slower than the default slots: four Indonesian captions need about 16 s, not 8. Run `narrate.py --write-plan` before the final render so the slots follow the voice, and keep captions short.
 - The card is clipped where the text zone begins, so a tall section slides in from under the title.
 
 ## References

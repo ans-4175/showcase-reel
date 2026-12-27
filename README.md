@@ -66,7 +66,7 @@ python3 $S/render_stage.py examples/out/stage.html --clip demo
 skills/showcase-reel/
   SKILL.md              the workflow: brief, capture, plan, preview, adjust, render, check
   references/           the default design, the camera, sources, outputs, example requests
-  scripts/              anoa_capture.py, film_live.py, build_stage.py, render_stage.py
+  scripts/              anoa_capture.py, film_live.py, build_stage.py, render_stage.py, narrate.py, add_audio.py
   assets/               camera.js, live.js, stage.html, embed.html
 examples/               an example plan and a demo page
 ```
@@ -77,7 +77,7 @@ It is called Etalase, the shop window: a dark stage, the screen as one lit objec
 
 ## Sound
 
-The skill renders silent video. To add a voice-over or music, make the track with another tool or skill, then add it to the clip: `ffmpeg -i name.mp4 -i voice.m4a -c:v copy -c:a aac -shortest out.mp4`. Narration lines come from the captions in the plan.
+The captions are the script. `scripts/narrate.py` speaks each caption (the macOS voice by default), measures it, and lengthens the shot slots so every line fits; build and render again, then `scripts/add_audio.py` puts the narration, and optional music ducked under the voice, onto the clip. A track made elsewhere can be added directly: `ffmpeg -i name.mp4 -i voice.m4a -c:v copy -c:a aac -shortest out.mp4`.
 
 ## Status
 
