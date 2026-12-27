@@ -25,21 +25,21 @@ import render_stage
 import sr_anoa
 
 RATIOS = {"9:16": (1080, 1920), "16:9": (1920, 1080)}
-PLAYWRIGHT_PYTHONS = ["~/.pyenv/versions/3.13.2/bin/python"]
 
 
 def with_playwright():
+    """Run with an interpreter that has Playwright: this one, or any pyenv python that imports it."""
     try:
         import playwright  # noqa: F401
         return
     except ImportError:
         pass
-    for cand in PLAYWRIGHT_PYTHONS:
-        py = Path(cand).expanduser()
-        if py.exists() and subprocess.run([str(py), "-c", "import playwright"], capture_output=True).returncode == 0:
-            import os
-            os.execv(str(py), [str(py), str(Path(__file__).resolve()), *sys.argv[1:]])
-    raise SystemExit("Playwright for Python is required (pip install playwright).")
+    import glob
+    import os
+    for py in sorted(glob.glob(os.path.expanduser("~/.pyenv/versions/*/bin/python")), reverse=True):
+        if subprocess.run([py, "-c", "import playwright"], capture_output=True).returncode == 0:
+            os.execv(py, [py, str(Path(__file__).resolve()), *sys.argv[1:]])
+    raise SystemExit("Playwright for Python is required (pip install playwright)")
 
 
 def live_plan(a, info, tokens):

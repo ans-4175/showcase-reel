@@ -16,7 +16,8 @@ Plan fields (all optional unless marked):
   card         [w, h] on the stage; default fits the showcase zone
   parts        required for a tour: {"name": [x, y, w, h]} in css px of the asset
   tour         {"order": [part, ...], "captions": [c0, c1 per part, c_last], "tilt": 7, "blur": 4,
-                "focus_scale": 2.2, "wide_scale": 0.86}
+                "focus_scale": 2.2, "wide_scale": 0.86,
+                "durations": {"opening": s, "parts": [s, ...], "closing": s}}
   keyframes    explicit list; see references/camera.md
   anchor       {"wide": [x, y], "focus": [x, y]} stage points; default per ratio
   grow         padding around the sharp region, stage px (default 70)
@@ -52,21 +53,37 @@ def anchors(ratio, card):
 
 
 def tour_keyframes(tour, duration=None):
-    """Default tour: whole view 2 s, 2 s per part (glide 0.9 s, then hold), pull back 1.4 s.
-    One caption for each of those moments. 3.4 s + 2 s per part; `duration` scales it."""
+    """Default tour in slots: opening, one slot per part, closing. Each slot holds one caption.
+    2.9 s opening, 2 s per part, 1.4 s closing. tour.durations = {"opening": s, "parts": [s, ...],
+    "closing": s} replaces the slot lengths, so a narration can set the pace. `duration` scales all."""
     order, caps = tour["order"], tour["captions"]
     fs, ws, tilt, blur = tour.get("focus_scale", 2.2), tour.get("wide_scale", 0.86), tour.get("tilt", 7), tour.get("blur", 4)
     if len(caps) != len(order) + 2:
         raise SystemExit(f"tour.captions needs {len(order) + 2} lines (opening, one per part, closing); got {len(caps)}")
+    d = tour.get("durations") or {}
+    opening = float(d.get("opening", 2.9))
+    parts = [float(x) for x in d["parts"]] if d.get("parts") else [2.0] * len(order)
+    if len(parts) != len(order):
+        raise SystemExit(f"tour.durations.parts needs {len(order)} values; got {len(parts)}")
+    closing = float(d.get("closing", 1.4))
+    glide = 0.9
     zoomed = {"scale": fs, "tilt": tilt, "blur": blur}
-    kf = [{"t": 0, "scale": ws, "target": "center", "caption": caps[0]},
-          {"t": 1.0, "scale": 1.0, "target": "center"},
-          {"t": 2.0, "scale": 1.0, "target": "center"}]
-    for i, part in enumerate(order):
-        kf.append({"t": round(2.9 + 2 * i, 3), "target": part, "caption": caps[i + 1], **zoomed})
-        kf.append({"t": round(4.0 + 2 * i, 3), "target": part, **zoomed})
-    kf[-1]["caption"] = caps[-1]
-    kf.append({"t": round(2 * len(order) + 3.4, 3), "scale": ws, "target": "center", "tilt": 0, "blur": 0})
+    kf = [{"t": 0, "scale": ws, "target": "center", "caption": caps[0]}]
+    if not order:
+        kf.append({"t": round(opening * .4, 3), "scale": 1.0, "target": "center"})
+        kf.append({"t": round(opening, 3), "scale": 1.0, "target": "center", "caption": caps[1]})
+        kf.append({"t": round(opening + closing, 3), "scale": 1.0, "target": "center"})
+    else:
+        kf.append({"t": round(min(1.0, opening * .4), 3), "scale": 1.0, "target": "center"})
+        starts = [opening]
+        for i, part in enumerate(order):
+            t = starts[-1]
+            kf.append({"t": round(max(kf[-1]["t"], t - glide), 3), "scale": 1.0 if i == 0 else fs, "target": "center" if i == 0 else order[i - 1]})
+            kf.append({"t": round(t, 3), "target": part, "caption": caps[i + 1], **zoomed})
+            starts.append(t + parts[i])
+        kf.append({"t": round(starts[-1], 3), "target": order[-1], "caption": caps[-1], **zoomed})
+        kf.append({"t": round(starts[-1] + closing, 3), "scale": ws, "target": "center", "tilt": 0, "blur": 0})
+    kf = [k for i, k in enumerate(kf) if i == 0 or k["t"] > kf[i - 1]["t"]]
     if duration:
         scale = duration / kf[-1]["t"]
         for k in kf:

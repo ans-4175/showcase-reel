@@ -1,6 +1,6 @@
 # Etalase, the default look
 
-Etalase is the shop window: a dark stage, the product screen as one lit object, and a camera that walks up to it. It was chosen on 26 Dec 2026 after five other looks were tried and rejected. Follow it by default; override tokens from the product when it has its own colors and font.
+Etalase is the shop window: a dark stage, the product screen as one lit object, and a camera that walks up to it. Five other looks were tried and rejected; the last section says why. Follow Etalase by default; override tokens from the product when it has its own colors and font.
 
 - Stage and type: the numbers that do not change
 - Color tokens

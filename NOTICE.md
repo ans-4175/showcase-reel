@@ -13,4 +13,3 @@ shaped the workflow, the vocabulary and the defaults, and they deserve the credi
 - **[porcupine-md/anoa-browser](https://github.com/porcupine-md/anoa-browser)** — the browser the scripts drive. An external tool, not bundled.
 - Design principles applied: Gestalt continuity, Aesthetic-Usability, Von Restorff, Jakob's Law and Peak-End from the `interaction-design` skill; the AI-slop test from `frontend-design` (based on Anthropic's frontend-design skill, Apache-2.0).
 
-The default look, Etalase, and the 7 degree tilt were chosen by the repository owner after comparing six looks rendered from the same screen.

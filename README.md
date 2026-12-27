@@ -1,80 +1,88 @@
 # showcase-reel
 
-Skill untuk bikin video showcase pendek dari satu layar produk. Videonya 9:16 untuk Reels, TikTok, dan Shorts, atau 16:9 untuk X dan YouTube. Kamera mulai dari seluruh layar, mendekat ke bagian demi bagian dengan blur fokus, lalu kembali. Ada judul dan caption yang berganti mengikuti kamera. Hasilnya MP4.
+An agent skill that turns a product screen into a short showcase reel. 9:16 for Reels, TikTok and Shorts, or 16:9 for X and YouTube. The camera starts on the whole screen, moves in on each part with depth of field, then pulls back. A title and captions follow the camera. The output is an MP4.
 
-- **Layar asli, bukan rebuild.** Halaman hidup difilm lewat anoa dengan animasinya, atau pakai tangkapan layar.
-- **Bisa diulang persis.** Semua gerak adalah fungsi waktu, ditangkap frame per frame, lalu ffmpeg.
-- **Tidak menambah berkas ke proyek lo.** Mode halaman hidup menyuntik panggung saat runtime saja.
-- **Dipanggil manual.** `/skill:showcase-reel` di pi. Skill ini berat dan lama, jadi tidak jalan sendiri.
+- **The real screen, not a rebuild.** A live page is filmed through [anoa](https://github.com/porcupine-md/anoa-browser) with its animations, or a screenshot is used as it is.
+- **Repeatable.** Every motion is a function of time, captured frame by frame, then encoded with ffmpeg. Two renders are identical.
+- **Adds nothing to your project.** Live mode puts the stage in the browser at run time and leaves when the browser closes.
+- **Manual invocation.** The skill is heavy and slow, so it runs only when you ask for it.
 
-*English: a skill that turns a product screen into a short showcase reel (9:16 or 16:9) with a camera tour, depth of field, titles and captions, rendered frame by frame into MP4. It films the real page through anoa or a screenshot you supply, and adds nothing to your project.*
+## Requirements
 
-## Butuh
+`anoa`, `ffmpeg`, `python3`. Live pages also need Playwright for Python. Check with `anoa --version` and `ffmpeg -version`.
 
-`anoa`, `ffmpeg`, `python3`. Untuk halaman hidup juga Playwright untuk Python. Cek: `anoa --version`, `ffmpeg -version`.
-
-## Pasang
+## Install
 
 ```bash
-git clone https://github.com/ans-4175/showcase-reel ~/workspaces/showcase-reel
-cd ~/workspaces/showcase-reel && ./install.sh
+git clone https://github.com/ans-4175/showcase-reel
+cd showcase-reel && ./install.sh
 ```
 
-`install.sh` membuat symlink ke `~/.agents/skills/showcase-reel` dan `~/.claude/skills/showcase-reel`. `./install.sh --uninstall` untuk melepas.
+`install.sh` links the skill into `~/.agents/skills/showcase-reel` and `~/.claude/skills/showcase-reel`. Any agent that reads those folders can use it. `./install.sh --uninstall` removes the links.
 
-## Cara pakai
+## Use
 
-Di pi atau Claude Code, buka folder proyek lo, lalu:
+Ask your agent, in the project folder:
 
-> /skill:showcase-reel bikin video showcase bagian pricing dari http://localhost:5173, dua bagian: paket dan FAQ. Untuk Reels.
+> Use the showcase-reel skill to make a showcase video of the pricing section at http://localhost:5173, two parts: plans and FAQ. For Reels.
 
-Skill-nya akan menanyakan yang kurang, menangkap layar, menulis rencana, menampilkan tiga bingkai pratinjau, lalu merender setelah lo setuju.
+The skill asks for what is missing, captures the screen, writes the plan, shows three preview stills, and renders after you agree.
 
-Sendiri, tanpa agent, tiga perintah:
+By hand, without an agent, three commands:
 
 ```bash
-S=~/workspaces/showcase-reel/skills/showcase-reel/scripts
-python3 $S/anoa_capture.py --url https://contoh.app/harga --out shots --size 1440x900 --scale 2 \
-  --name pricing --measure "paket=.plans" --measure "faq=.faq"      # tangkap layar + ukur bagian
-python3 $S/build_stage.py plan.json --out out                        # rencana jadi panggung
-python3 $S/render_stage.py out/stage.html --stills 1,3.4,5.4         # tiga bingkai pratinjau
-python3 $S/render_stage.py out/stage.html --clip pricing --web       # video + versi web
+S=skills/showcase-reel/scripts
+python3 $S/anoa_capture.py --url https://example.com/pricing --out shots --size 1440x900 --scale 2 \
+  --name pricing --measure "plans=.plans" --measure "faq=.faq"     # capture and measure the parts
+python3 $S/build_stage.py plan.json --out out                       # plan becomes a stage page
+python3 $S/render_stage.py out/stage.html --stills 1,3.4,5.4        # three preview stills
+python3 $S/render_stage.py out/stage.html --clip pricing --web      # the video and a web preset
 ```
 
-Halaman hidup, satu perintah:
+A live page, in one command:
 
 ```bash
 python3 $S/film_live.py --url http://localhost:5173/ --section ".pricing" \
-  --parts "paket=.plans" --parts "faq=.faq" --tour paket,faq \
-  --captions "Harga yang jelas.|Tiga paket.|Pertanyaan umum.|Coba 14 hari." \
-  --title "Harga yang mudah dipilih." --out out/harga --clip harga
+  --parts "plans=.plans" --parts "faq=.faq" --tour plans,faq \
+  --captions "Clear pricing.|Three plans.|Common questions.|Try it 14 days." \
+  --title "Pricing that is easy to choose." --out out/pricing --clip pricing
 ```
 
-## Contoh
+## Example
 
-`examples/plan.json` adalah rencana lengkap untuk halaman demo di `examples/demo/app.html`. Jalankan demo dengan `python3 -m http.server 8770 -d examples/demo`, tangkap dengan `anoa_capture.py --url http://127.0.0.1:8770/app.html#ui --out examples/shots --size 1440x900 --scale 2 --name ui-desktop --wait 4000 --measure "catat=.card[data-part=\"1\"]" --measure "bagi=.card[data-part=\"2\"]"`, lalu `build_stage.py examples/plan.json --out examples/out` dan `render_stage.py examples/out/stage.html --clip contoh`.
+`examples/plan.json` is a complete plan for the demo page in `examples/demo/app.html`:
 
-## Struktur
+```bash
+python3 -m http.server 8770 -d examples/demo
+python3 $S/anoa_capture.py --url 'http://127.0.0.1:8770/app.html#ui' --out examples/shots --size 1440x900 --scale 2 \
+  --name ui-desktop --wait 4000 --measure 'catat=.card[data-part="1"]' --measure 'bagi=.card[data-part="2"]'
+python3 $S/build_stage.py examples/plan.json --out examples/out
+python3 $S/render_stage.py examples/out/stage.html --clip demo
+```
+
+## Layout
 
 ```
 skills/showcase-reel/
-  SKILL.md              alur kerja: brief, tangkap, rencana, pratinjau, ubah, render, cek
-  references/           desain default, kamera, sumber gambar, output, contoh permintaan
+  SKILL.md              the workflow: brief, capture, plan, preview, adjust, render, check
+  references/           the default design, the camera, sources, outputs, example requests
   scripts/              anoa_capture.py, film_live.py, build_stage.py, render_stage.py
   assets/               camera.js, live.js, stage.html, embed.html
-examples/               rencana contoh dan halaman demo
+examples/               an example plan and a demo page
 ```
 
-## Desain default
+## The default design
 
-Namanya Etalase: panggung gelap, layar sebagai objek yang terang dan berbayang, kamera tur dari seluruh layar ke bagian demi bagian, blur kedalaman di luar sasaran, kemiringan 7 derajat hanya saat kamera dekat, dan teks di zona aman platform. Rinciannya di `skills/showcase-reel/references/design.md`, termasuk enam tampilan lain yang sudah dicoba dan ditolak.
+It is called Etalase, the shop window: a dark stage, the screen as one lit object with a shadow, a camera that walks from the whole screen to each part, a soft focus outside the part in view, a tilt of 7 degrees only while the camera is close, and text inside the platform's safe zone. The details, and five other looks that were tried and rejected, are in `skills/showcase-reel/references/design.md`.
+
+## Sound
+
+The skill renders silent video. To add a voice-over or music, make the track with another tool or skill, then add it to the clip: `ffmpeg -i name.mp4 -i voice.m4a -c:v copy -c:a aac -shortest out.mp4`. Narration lines come from the captions in the plan.
 
 ## Status
 
-Sudah diuji pada 26 sampai 27 Des 2026 di macOS dengan halaman demo: mode gambar (tangkapan anoa skala 2, panggung, still, klip 7,4 detik 30 fps, preset web) dan mode halaman hidup (jam palsu lewat CDP anoa, animasi masuk, klip). Belum diuji pada situs nyata dan belum ada suara.
+Tested on the bundled demo page in both modes: the image mode (anoa capture at scale 2, stage, stills, a clip at 30 fps, the web preset) and the live mode (a fake clock over the anoa CDP connection, entrance animations, a clip). Not yet tested on production sites. No 4K and no 60 fps output.
 
-**Suara.** Skill ini merender video tanpa suara. Untuk narasi atau musik, buat treknya dengan skill `media-use`, lalu gabungkan: `ffmpeg -i nama.mp4 -i suara.m4a -c:v copy -c:a aac -shortest keluar.mp4`. Baris narasi diambil dari caption di rencana.
+## License and attribution
 
-## Lisensi dan atribusi
-
-MIT. Lihat `LICENSE`. Skill ini dibuat dengan mempelajari beberapa proyek open source; daftar dan peran masing-masing ada di `NOTICE.md`. Yang utama: [firmanjp/ui-video-showcase](https://github.com/firmanjp/ui-video-showcase).
+MIT. See `LICENSE`. The skill was built by studying several open-source projects; the list and what each contributed is in `NOTICE.md`. The main reference is [firmanjp/ui-video-showcase](https://github.com/firmanjp/ui-video-showcase).
