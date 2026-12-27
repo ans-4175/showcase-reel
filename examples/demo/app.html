@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Bagian fitur (uji)</title>
+<style>
+  :root { --ink:#15181d; --muted:#5c6470; --line:#e4e7ec; --accent:#2f6fed; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color:var(--ink); background:#f6f7f9; }
+  #features { width:1120px; padding:40px 44px 44px; background:#fff; border-radius:18px; }
+  .kicker { font-size:14px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1 { margin:8px 0 6px; font-size:44px; line-height:1.12; letter-spacing:-.02em; }
+  .lead { margin:0 0 28px; font-size:19px; color:var(--muted); }
+  .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+  .card { border:1px solid var(--line); border-radius:14px; padding:20px; background:#fff;
+          opacity:0; animation:cardIn .8s cubic-bezier(.2,.7,.2,1) both; }
+  .card:nth-child(1) { animation-delay:.20s; } .card:nth-child(2) { animation-delay:.55s; } .card:nth-child(3) { animation-delay:.90s; }
+  .card h3 { margin:0 0 6px; font-size:19px; }
+  .card p { margin:0; font-size:15px; color:var(--muted); }
+  .big { font-variant-numeric:tabular-nums; font-size:34px; font-weight:700; margin:10px 0 2px; }
+  .bar { height:8px; border-radius:99px; background:#edf0f4; overflow:hidden; margin-top:10px; }
+  .bar i { display:block; height:100%; width:0; background:var(--accent); border-radius:99px; }
+  .needle { width:54px; height:54px; border-radius:50%; border:3px solid var(--line); position:relative; margin-top:8px; }
+  .needle b { position:absolute; left:50%; top:50%; width:3px; height:24px; margin-left:-1.5px; background:var(--ink); transform-origin:50% 0; border-radius:2px; }
+  @keyframes cardIn { from { opacity:0; transform:translateY(34px) scale(.97); } to { opacity:1; transform:none; } }
+  /* varian #ui: halaman terlihat seperti layar aplikasi, bukan bagian pemasaran */
+  .appbar { display:none; }
+  body.ui #features { width:100%; border-radius:0; padding:24px; min-height:100vh; }
+  body.ui .kicker, body.ui h1, body.ui .lead { display:none; }
+  body.ui .appbar { display:flex; align-items:center; gap:28px; height:56px; padding:0 24px; background:#fff;
+                    border-bottom:1px solid var(--line); font-size:17px; font-weight:600; }
+  body.ui .appbar span { color:var(--muted); font-weight:500; }
+  body.ui .grid { margin-top:20px; }
+  body.ui .card { padding:26px; } body.ui .card h3 { font-size:26px; } body.ui .card p { font-size:19px; }
+  body.ui .big { font-size:58px; } body.ui .bar { height:12px; margin-top:16px; } body.ui .needle { width:84px; height:84px; }
+  body.ui .needle b { height:38px; } body.ui svg { width:360px; height:120px; }
+  /* isi tambahan supaya layar desktop terlihat penuh seperti aplikasi nyata */
+  .rows{list-style:none;margin:30px 0 0;padding:0;font-size:18px}
+  .rows li{display:flex;justify-content:space-between;padding:17px 0;border-top:1px solid var(--line)}
+  .rows li b{color:var(--muted);font-weight:500}
+  .bars{margin-top:30px;display:grid;gap:18px;font-size:17px}
+  .bars div{display:grid;grid-template-columns:84px 1fr 48px;align-items:center;gap:14px}
+  .bars i{display:block;height:12px;border-radius:99px;background:#e6ebf3;position:relative;overflow:hidden}
+  .bars i::after{content:"";position:absolute;inset:0;width:var(--v);background:var(--accent);border-radius:99px}
+  .bars b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+  .week{display:flex;gap:14px;align-items:flex-end;height:250px;margin-top:34px;padding-top:20px;border-top:1px solid var(--line)}
+  .week i{flex:1;position:relative;background:#e6ebf3;border-radius:8px 8px 0 0;height:var(--v)}
+  .week i.hot{background:var(--accent)}
+  .week span{position:absolute;bottom:-27px;left:0;right:0;text-align:center;font-size:15px;color:var(--muted);font-style:normal}
+  @media (max-width: 600px) {
+    .rows,.bars,.week{display:none}
+    body.ui .appbar { gap:18px; padding:0 18px; font-size:15px; }
+    body.ui #features { padding:18px; }
+    body.ui .grid { grid-template-columns:1fr; gap:14px; margin-top:14px; }
+    body.ui .card { padding:22px; }
+    body.ui .card h3 { font-size:22px; } body.ui .card p { font-size:16px; }
+    body.ui .big { font-size:48px; margin-top:6px; } body.ui .bar { height:10px; margin-top:12px; }
+    body.ui .needle { width:64px; height:64px; } body.ui .needle b { height:28px; }
+    body.ui svg { width:100%; height:110px; }
+  }
+</style>
+</head>
+<body>
+<div class="appbar"><b>Catat</b><span>Tugas</span><span>Tim</span><span>Laporan</span></div>
+<section id="features" aria-label="Fitur">
+  <div class="kicker">Fitur</div>
+  <h1>Semua pekerjaan tim, di satu tempat</h1>
+  <p class="lead">Catat, bagi, dan pantau tanpa pindah aplikasi.</p>
+  <div class="grid">
+    <div class="card" data-part="1"><h3>Catat dalam 5 detik</h3><p>Buka, ketik, simpan. Tanpa form panjang.</p>
+      <div class="needle"><b id="needle"></b></div>
+      <ul class="rows"><li><span>Desain ulang beranda</span><b>Ans</b></li><li><span>Skema warna baru</span><b>Sela</b></li><li><span>Uji coba di 3 toko</span><b>Tim</b></li><li><span>Rilis v2.1</span><b>Jumat</b></li></ul></div>
+    <div class="card" data-part="2"><h3>Bagi ke tim</h3><p>Atur siapa melihat apa, per proyek.</p>
+      <div class="big" id="counter">0</div><div class="bar"><i id="bar"></i></div>
+      <div class="bars"><div>Desain<i style="--v:80%"></i><b>80%</b></div><div>Dev<i style="--v:55%"></i><b>55%</b></div><div>QA<i style="--v:30%"></i><b>30%</b></div><div>Rilis<i style="--v:12%"></i><b>12%</b></div></div></div>
+    <div class="card" data-part="3"><h3>Pantau lewat ponsel</h3><p>Angka hari ini selalu di saku.</p>
+      <svg width="220" height="64" viewBox="0 0 220 64" aria-hidden="true"><polyline id="spark" fill="none" stroke="#2f6fed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points=""/></svg>
+      <div class="week"><i style="--v:38%"><span>Sen</span></i><i style="--v:52%"><span>Sel</span></i><i style="--v:44%"><span>Rab</span></i><i class="hot" style="--v:88%"><span>Kam</span></i><i style="--v:61%"><span>Jum</span></i><i style="--v:30%"><span>Sab</span></i><i style="--v:22%"><span>Ming</span></i></div></div>
+  </div>
+</section>
+<script>
+  // Sinyal "bagian ini sudah selesai animasinya", seperti storyDone pada patokan.
+  if (location.hash === '#ui') document.body.classList.add('ui');
+  window.__story = { done: [false, false, false] };
+  document.querySelectorAll('.card').forEach((el, i) => {
+    el.addEventListener('animationend', () => { window.__story.done[i] = true; });
+  });
+  // Angka berjalan (rAF), bar (setInterval), jarum (rAF), grafik (rAF): semua bergantung jam JS.
+  const t0 = performance.now();
+  const counter = document.getElementById('counter'), bar = document.getElementById('bar'), needle = document.getElementById('needle');
+  const spark = document.getElementById('spark'); const pts = [];
+  function tick(now) {
+    const t = (now - t0) / 1000;
+    const k = Math.min(1, t / 2.2);
+    counter.textContent = Math.round(12480 * (1 - Math.pow(1 - k, 3))).toLocaleString('id-ID');
+    bar.style.width = (100 * k) + '%';
+    needle.style.transform = 'rotate(' + (t * 140) + 'deg)';
+    if (Math.round(t * 18) !== pts.length && pts.length < 40) {
+      pts.push(Math.round(32 - 22 * Math.sin(pts.length / 5) * (pts.length / 40)));
+      spark.setAttribute('points', pts.map((p, i) => (i * 5.6).toFixed(1) + ',' + p).join(' '));
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "ratio": "9:16",
+  "title": "Pekerjaan tim,\ndi satu tempat.",
+  "asset": { "image": "shots/ui-desktop.png", "css_size": [1440, 900] },
+  "parts": {
+    "catat": [24, 100, 452, 520],
+    "bagi": [494, 100, 452, 520]
+  },
+  "tour": {
+    "order": ["catat", "bagi"],
+    "captions": [
+      "Satu aplikasi untuk catatan dan tugas tim.",
+      "Catat dalam 5 detik. Tanpa form panjang.",
+      "12.480 catatan minggu ini, tanpa buka laporan.",
+      "Semua pekerjaan tim, di satu tempat."
+    ]
+  }
+}

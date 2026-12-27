@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Embed __STEM__</title>
+<style>
+  .reel{aspect-ratio:9/16;max-width:420px;margin:0 auto;border-radius:16px;overflow:hidden;background:#0B0C0F}
+  .reel video{display:block;width:100%;height:100%}
+</style>
+</head>
+<body>
+<div class="reel">
+  <video autoplay muted loop playsinline preload="none" poster="poster.jpg">
+    <source src="__STEM__-1080.mp4" type="video/mp4">
+  </video>
+</div>
+<script>
+  (() => {
+    const v = document.querySelector('.reel video');
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { v.removeAttribute('autoplay'); v.load(); return; }
+    new IntersectionObserver(([e]) => e.isIntersecting ? v.play().catch(() => {}) : v.pause(), {threshold: .25}).observe(v);
+  })();
+</script>
+</body>
+</html>

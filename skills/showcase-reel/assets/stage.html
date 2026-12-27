@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="__LANG__">
+<head>
+<meta charset="utf-8">
+<title>__TITLE__</title>
+<style>
+  html,body{margin:0;overflow:hidden;background:var(--canvas)}
+  #stage{position:relative;overflow:hidden;background:var(--canvas);font-family:var(--font);-webkit-font-smoothing:antialiased}
+  #stage.r9{width:1080px;height:1920px}
+  #stage.r16{width:1920px;height:1080px}
+  /* studio light: one soft highlight behind the object, not a color gradient */
+  #stage::before{content:"";position:absolute;inset:0;background:radial-gradient(72% 44% at 50% 48%,var(--studio-light) 0%,rgba(255,255,255,0) 72%)}
+  /* the card may never enter the text zone: the window clips it at the zone edge */
+  #window{position:absolute;inset:0;overflow:hidden}
+  .r9 #window{clip-path:inset(560px 0 0 0)}
+  .r16 #window{clip-path:inset(0 0 0 580px)}
+  .copy{position:absolute;z-index:3}
+  .r9 .copy{left:72px;top:220px;width:936px}
+  .r16 .copy{left:96px;top:96px;width:470px}
+  .title{margin:0;font-weight:700;letter-spacing:-.025em;line-height:1.06;color:var(--ink);white-space:pre-line}
+  .title{font-size:var(--title-size)}
+  .r16 .title{font-size:calc(var(--title-size) * .75)}
+  .caps{position:relative;height:3.2em;margin-top:24px;font-size:var(--caption-size)}
+  .r16 .caps{margin-top:18px;font-size:calc(var(--caption-size) * .8)}
+  .cap{position:absolute;left:0;top:0;margin:0;font-weight:500;line-height:1.35;color:var(--muted);opacity:0}
+  #tilt{position:absolute;perspective:1600px;transform-style:preserve-3d;transform-origin:50% 50%;will-change:transform}
+  #card{position:absolute;inset:0;border-radius:var(--radius);overflow:hidden;background:#fff;transform-origin:50% 50%;will-change:transform;
+        box-shadow:0 60px 120px rgba(0,0,0,.65),0 16px 40px rgba(0,0,0,.5)}
+  #card::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);pointer-events:none;z-index:3}
+  #card img{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+  #base{z-index:1}
+  #sharp{position:absolute;overflow:hidden;opacity:0;z-index:2;
+         -webkit-mask-image:radial-gradient(ellipse at center,#000 50%,transparent 100%);mask-image:radial-gradient(ellipse at center,#000 50%,transparent 100%)}
+  #sharp img{max-width:none}
+</style>
+<style>
+__TOKENS_CSS__
+</style>
+</head>
+<body>
+<div id="stage" class="__RATIO_CLASS__">
+  <div id="window"><div id="tilt"><div id="card">
+    <img id="base" src="__IMAGE__" alt="">
+    <div id="sharp"><img src="__IMAGE__" alt=""></div>
+  </div></div></div>
+  <div class="copy"><h1 class="title" id="title">__TITLE_HTML__</h1><div class="caps" id="caps">__CAPS_HTML__</div></div>
+</div>
+<script>
+__CAMERA_JS__
+</script>
+<script>
+  var PLAN = __PLAN__;
+  (function () {
+    var W = PLAN.card[0], H = PLAN.card[1], k = W / PLAN.asset.css_size[0];
+    var parts = {};
+    Object.keys(PLAN.parts).forEach(function (n) { var r = PLAN.parts[n]; parts[n] = { x: r[0] * k, y: r[1] * k, w: r[2] * k, h: r[3] * k }; });
+    var pt = function (a) { return { x: a[0], y: a[1] }; };
+    PLAN.geom = { W: W, H: H, parts: parts, widePoint: pt(PLAN.anchor.wide), focusPoint: pt(PLAN.anchor.focus), grow: PLAN.grow == null ? 70 : PLAN.grow };
+    var tilt = document.getElementById('tilt'), card = document.getElementById('card');
+    tilt.style.width = W + 'px'; tilt.style.height = H + 'px';
+    var base = document.getElementById('base'), sharp = document.getElementById('sharp'), sharpImg = sharp.firstElementChild;
+    sharpImg.style.width = W + 'px'; sharpImg.style.height = H + 'px';
+    var reel = ShowcaseReel.mount({
+      plan: PLAN, tiltEl: tilt, cardEl: card, titleEl: document.getElementById('title'),
+      captionEls: Array.prototype.slice.call(document.querySelectorAll('.cap')),
+      onFrame: function (st) {
+        base.style.filter = st.blur > 0.05 ? 'blur(' + st.blur + 'px)' : 'none';
+        var r = st.focusRect;
+        if (r && st.blur > 0.05) {
+          sharp.style.opacity = '1';
+          sharp.style.left = r.x + 'px'; sharp.style.top = r.y + 'px'; sharp.style.width = r.w + 'px'; sharp.style.height = r.h + 'px';
+          sharpImg.style.left = (-r.x) + 'px'; sharpImg.style.top = (-r.y) + 'px';
+        } else sharp.style.opacity = '0';
+      }
+    });
+    window.__frame = function (t) { reel.frame(t); return true; };
+    window.__duration = PLAN.duration;
+    var q = new URLSearchParams(location.search), t0 = q.get('t');
+    window.__frame(t0 ? parseFloat(t0) : 0);
+  })();
+</script>
+</body>
+</html>
